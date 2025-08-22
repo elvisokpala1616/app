@@ -6,11 +6,29 @@ use App\Models\{Category, Product, Customer, Supplier, Sale, SaleItem, Payment, 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use App\Models\Setting;
 
 class SampleSeeder extends Seeder
 {
     public function run(): void
     {
+        // Default settings
+        $defaults = [
+            'store.name' => 'My Store',
+            'store.address' => "123 Demo St, City",
+            'store.phone' => '+1 555 0100',
+            'store.email' => 'store@example.com',
+            'local.currency_symbol' => '$',
+            'local.timezone' => 'UTC',
+            'local.date_format' => 'Y-m-d H:i',
+            'tax.rate' => 0,
+            'pos.receipt_header' => 'Thank you for your purchase!',
+            'pos.receipt_footer' => 'No refunds after 30 days.',
+        ];
+        foreach ($defaults as $k => $v) {
+            Setting::updateOrCreate(['key' => $k], ['value' => $v]);
+        }
+
         // Admin user
         User::query()->firstOrCreate(
             ['email' => 'admin@example.com'],

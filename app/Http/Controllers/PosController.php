@@ -86,7 +86,10 @@ class PosController extends Controller
         if(empty($cart)) return back()->with('status','Cart is empty');
 
         $subtotal = collect($cart)->sum(fn($i) => $i['price'] * $i['quantity']);
-        $discount = 0; $tax = 0; $total = $subtotal - $discount + $tax;
+        $discount = 0;
+        $taxRate = (float) (\App\Models\Setting::get('tax.rate', 0));
+        $tax = round($subtotal * ($taxRate/100), 2);
+        $total = $subtotal - $discount + $tax;
 
         DB::transaction(function() use ($data, $cart, $subtotal, $discount, $tax, $total, &$sale){
             $sale = Sale::create([
